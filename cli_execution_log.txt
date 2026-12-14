@@ -1,0 +1,1810 @@
+# Week 4 Day 3 – AWS IPAM & Subnets CLI execution log
+===== 2026-12-12T12:43:24Z =====
+$ aws sts get-caller-identity
+{
+    "UserId": "AIDAVU76M6NUNA3I2UBSI",
+    "Account": "388691194728",
+    "Arn": "arn:aws:iam::388691194728:user/cphillips"
+}
+[exit 0]
+
+===== 2026-12-12T12:43:26Z =====
+$ aws configure get region
+us-east-1
+[exit 0]
+
+===== 2026-12-12T12:43:26Z =====
+$ aws ec2 describe-ipams
+{
+    "Ipams": [
+        {
+            "OwnerId": "388691194728",
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "PublicDefaultScopeId": "ipam-scope-044a01b768b2d7872",
+            "PrivateDefaultScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ScopeCount": 2,
+            "Description": "",
+            "OperatingRegions": [
+                {
+                    "RegionName": "us-east-1"
+                }
+            ],
+            "State": "create-complete",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "cams-ipam"
+                }
+            ],
+            "DefaultResourceDiscoveryId": "ipam-res-disco-01e1ce9fd3d39b259",
+            "DefaultResourceDiscoveryAssociationId": "ipam-res-disco-assoc-0ec6c98eb504bc40f",
+            "ResourceDiscoveryAssociationCount": 1,
+            "Tier": "advanced",
+            "EnablePrivateGua": false,
+            "MeteredAccount": "ipam-owner"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:43:32Z =====
+$ aws ec2 create-vpc --cidr-block 10.0.0.0/20 --tag-specifications ResourceType=vpc,Tags=[{Key=Name,Value=tutorial-vpc}]
+
+aws: [ERROR]: An error occurred (VpcLimitExceeded) when calling the CreateVpc operation: The maximum number of VPCs has been reached.
+[exit 254]
+
+===== 2026-12-12T12:43:37Z =====
+$ aws ec2 describe-vpcs --query Vpcs[].{Id:VpcId,Cidr:CidrBlock,Default:IsDefault,Name:Tags[?Key==`Name`]|[0].Value} --output table
+------------------------------------------------------------------------------------------
+|                                      DescribeVpcs                                      |
++---------------+----------+-------------------------+-----------------------------------+
+|     Cidr      | Default  |           Id            |               Name                |
++---------------+----------+-------------------------+-----------------------------------+
+|  10.0.0.0/16  |  False   |  vpc-02612150ccf9bfaa5  |  robby-vpc                        |
+|  10.0.0.0/16  |  False   |  vpc-05332aeb773bdcecd  |  randy-vpc                        |
+|  10.20.0.0/16 |  False   |  vpc-06cc650fbb189612e  |  my-prime-time-vpc                |
+|  10.0.0.0/16  |  False   |  vpc-0c4c84ae38d0a7f51  |  ollama-chat-vpc                  |
+|  10.10.0.0/16 |  False   |  vpc-02f726ed4acbf0fd5  |  anthony-anthony-assessment4-vpc  |
+|  10.0.0.0/16  |  False   |  vpc-059870b4b711bed2b  |  nasmcp-vpc                       |
+|  10.15.0.0/16 |  False   |  vpc-0ea896814f7eb3fe8  |  cmo-default                      |
+|  10.0.0.0/16  |  False   |  vpc-059b26bef8d5bdf75  |  jeremiah-test-vpc-vpc            |
+|  10.0.0.0/16  |  False   |  vpc-0acef50049e01bbf5  |  mikey-vpc                        |
+|  10.0.0.0/16  |  False   |  vpc-0dc2f2f8dad055344  |  Paul.vpc                         |
+|  10.0.0.0/16  |  False   |  vpc-0dd483972ca3cfb81  |  kourtney-vpc                     |
+|  172.31.0.0/16|  True    |  vpc-087ca062ead18dc4c  |  Steve-VPC-Day4                   |
+|  10.0.0.0/16  |  False   |  vpc-04ad460e30c8c0475  |  army-aft-assistant-vpc           |
+|  10.0.0.0/16  |  False   |  vpc-0fe3c2a7d94f8b3ac  |  sk-vpc                           |
+|  10.42.0.0/16 |  False   |  vpc-0dbb3de34b348728a  |  w4d2-lab- forde-vpc              |
+|  172.16.0.0/16|  False   |  vpc-06b00d92672ede66e  |  None                             |
++---------------+----------+-------------------------+-----------------------------------+
+[exit 0]
+
+===== 2026-12-12T12:43:40Z =====
+$ aws service-quotas get-service-quota --service-code vpc --quota-code L-F678F1CE --query Quota.Value
+16.0
+[exit 0]
+
+# --- Switched to us-east-2 (us-east-1 VpcLimitExceeded) ---
+===== 2026-12-12T12:45:10Z =====
+$ aws ec2 describe-ipams --region us-east-2
+{
+    "Ipams": [
+        {
+            "OwnerId": "388691194728",
+            "IpamId": "ipam-025f457427ee1ef7e",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-025f457427ee1ef7e",
+            "IpamRegion": "us-east-2",
+            "PublicDefaultScopeId": "ipam-scope-0620702597441e436",
+            "PrivateDefaultScopeId": "ipam-scope-02e21be46b0cb090d",
+            "ScopeCount": 2,
+            "Description": "",
+            "OperatingRegions": [
+                {
+                    "RegionName": "us-east-2"
+                }
+            ],
+            "State": "modify-complete",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "Nick-tutorial-IPAM"
+                }
+            ],
+            "DefaultResourceDiscoveryId": "ipam-res-disco-01dc75862be1b4ab8",
+            "DefaultResourceDiscoveryAssociationId": "ipam-res-disco-assoc-0fdd8c5a3e3654887",
+            "ResourceDiscoveryAssociationCount": 1,
+            "StateMessage": "Successfully modified the IPAM to Advanced Tier.",
+            "Tier": "advanced",
+            "EnablePrivateGua": false,
+            "MeteredAccount": "ipam-owner"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:45:11Z =====
+$ aws ec2 create-vpc --region us-east-2 --cidr-block 10.0.0.0/20 --tag-specifications ResourceType=vpc,Tags=[{Key=Name,Value=tutorial-vpc}]
+
+aws: [ERROR]: An error occurred (VpcLimitExceeded) when calling the CreateVpc operation: The maximum number of VPCs has been reached.
+[exit 254]
+
+# --- Switched to us-west-2 (us-east-2 VpcLimitExceeded, quota 5) ---
+===== 2026-12-12T12:45:50Z =====
+$ aws ec2 describe-ipams --region us-west-2
+{
+    "Ipams": [
+        {
+            "OwnerId": "388691194728",
+            "IpamId": "ipam-08de4a6f2fa08ecd2",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-08de4a6f2fa08ecd2",
+            "IpamRegion": "us-west-2",
+            "PublicDefaultScopeId": "ipam-scope-0021fe1d942e5c909",
+            "PrivateDefaultScopeId": "ipam-scope-0bd1e54e591acbf51",
+            "ScopeCount": 2,
+            "Description": "",
+            "OperatingRegions": [
+                {
+                    "RegionName": "us-west-2"
+                }
+            ],
+            "State": "create-complete",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "stuart-ipam-1"
+                }
+            ],
+            "DefaultResourceDiscoveryId": "ipam-res-disco-08daa684f20491c36",
+            "DefaultResourceDiscoveryAssociationId": "ipam-res-disco-assoc-0ee089ec595c8bc39",
+            "ResourceDiscoveryAssociationCount": 1,
+            "Tier": "free",
+            "EnablePrivateGua": false,
+            "MeteredAccount": "ipam-owner"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:45:51Z =====
+$ aws ec2 create-vpc --region us-west-2 --cidr-block 10.0.0.0/20 --tag-specifications ResourceType=vpc,Tags=[{Key=Name,Value=tutorial-vpc}]
+{
+    "Vpc": {
+        "OwnerId": "388691194728",
+        "InstanceTenancy": "default",
+        "Ipv6CidrBlockAssociationSet": [],
+        "CidrBlockAssociationSet": [
+            {
+                "AssociationId": "vpc-cidr-assoc-0336a914bfd9ba363",
+                "CidrBlock": "10.0.0.0/20",
+                "CidrBlockState": {
+                    "State": "associated"
+                }
+            }
+        ],
+        "IsDefault": false,
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "tutorial-vpc"
+            }
+        ],
+        "VpcId": "vpc-0d8eca7b241fbade6",
+        "State": "pending",
+        "CidrBlock": "10.0.0.0/20",
+        "DhcpOptionsId": "dopt-0b6164978718ff062"
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:45:59Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:46:15Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:46:32Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:46:49Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:47:06Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:47:23Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:47:39Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:47:56Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+===== 2026-12-12T12:48:13Z =====
+$ aws ec2 get-ipam-resource-cidrs --ipam-scope-id ipam-scope-0bd1e54e591acbf51 --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamResourceCidrs operation: The operation is not supported by your IPAM Tier.
+[exit 254]
+
+# --- us-west-2 IPAM (stuart-ipam-1) is Free tier; adding us-west-2 as operating region of cams-ipam (us-east-1, Advanced) ---
+===== 2026-12-12T12:48:50Z =====
+$ aws ec2 modify-ipam --region us-east-1 --ipam-id ipam-00900741cf4d8705e --add-operating-regions RegionName=us-west-2
+{
+    "Ipam": {
+        "OwnerId": "388691194728",
+        "IpamId": "ipam-00900741cf4d8705e",
+        "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+        "IpamRegion": "us-east-1",
+        "PublicDefaultScopeId": "ipam-scope-044a01b768b2d7872",
+        "PrivateDefaultScopeId": "ipam-scope-0f9edf104837a4e7f",
+        "ScopeCount": 2,
+        "Description": "",
+        "OperatingRegions": [
+            {
+                "RegionName": "us-east-1"
+            },
+            {
+                "RegionName": "us-west-2"
+            }
+        ],
+        "State": "modify-in-progress",
+        "DefaultResourceDiscoveryId": "ipam-res-disco-01e1ce9fd3d39b259",
+        "DefaultResourceDiscoveryAssociationId": "ipam-res-disco-assoc-0ec6c98eb504bc40f",
+        "ResourceDiscoveryAssociationCount": 1,
+        "Tier": "advanced",
+        "EnablePrivateGua": false,
+        "MeteredAccount": "ipam-owner"
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:48:55Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:49:12Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:49:29Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:49:46Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:50:03Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:50:19Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:50:36Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:50:53Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:51:10Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:51:26Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:51:42Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:51:59Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:52:15Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:52:32Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:52:48Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:53:05Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:53:21Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:53:37Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:53:53Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:54:10Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:54:26Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": []
+}
+[exit 0]
+
+===== 2026-12-12T12:54:43Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=resource-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:54:55Z =====
+$ aws ec2 create-ipam-pool --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --locale us-west-2 --address-family ipv4 --source-resource ResourceId=vpc-0d8eca7b241fbade6,ResourceType=vpc,ResourceRegion=us-west-2,ResourceOwner=388691194728 --tag-specifications ResourceType=ipam-pool,Tags=[{Key=Name,Value=Resource-planning-pool}]
+{
+    "IpamPool": {
+        "OwnerId": "388691194728",
+        "IpamPoolId": "ipam-pool-06cb948b473652d9e",
+        "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-06cb948b473652d9e",
+        "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+        "IpamScopeType": "private",
+        "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+        "IpamRegion": "us-east-1",
+        "Locale": "us-west-2",
+        "PoolDepth": 1,
+        "State": "create-in-progress",
+        "AutoImport": false,
+        "AddressFamily": "ipv4",
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "Resource-planning-pool"
+            }
+        ],
+        "SourceResource": {
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceType": "vpc",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwner": "388691194728"
+        }
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:54:56Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-06cb948b473652d9e
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-06cb948b473652d9e",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 1,
+            "State": "create-in-progress",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "Resource-planning-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:07Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-06cb948b473652d9e
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-06cb948b473652d9e",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 1,
+            "State": "create-complete",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "Resource-planning-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:09Z =====
+$ aws ec2 provision-ipam-pool-cidr --region us-east-1 --ipam-pool-id ipam-pool-06cb948b473652d9e --cidr 10.0.0.0/20
+{
+    "IpamPoolCidr": {
+        "Cidr": "10.0.0.0/20",
+        "State": "pending-provision",
+        "IpamPoolCidrId": "ipam-pool-cidr-0abf32bd3fd6a4ae89e498dc8fcd86a63",
+        "NetmaskLength": 20
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:55:11Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-06cb948b473652d9e
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.0.0/20",
+            "State": "pending-provision",
+            "IpamPoolCidrId": "ipam-pool-cidr-0abf32bd3fd6a4ae89e498dc8fcd86a63",
+            "NetmaskLength": 20
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:23Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-06cb948b473652d9e
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.0.0/20",
+            "State": "provisioned",
+            "IpamPoolCidrId": "ipam-pool-cidr-0abf32bd3fd6a4ae89e498dc8fcd86a63",
+            "NetmaskLength": 20
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:29Z =====
+$ aws ec2 create-ipam-pool --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --locale us-west-2 --address-family ipv4 --source-ipam-pool-id ipam-pool-06cb948b473652d9e --tag-specifications ResourceType=ipam-pool,Tags=[{Key=Name,Value=dev-subnet-pool}]
+
+aws: [ERROR]: An error occurred (InvalidParameterCombination) when calling the CreateIpamPool operation: The sourcePoolId ipam-pool-06cb948b473652d9e has a VPC source resource that is different from the input.
+[exit 254]
+
+# NOTE: AWS requires child pools of a resource planning pool to also pass --source-resource for the same VPC; added it.
+===== 2026-12-12T12:55:36Z =====
+$ aws ec2 create-ipam-pool --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --locale us-west-2 --address-family ipv4 --source-ipam-pool-id ipam-pool-06cb948b473652d9e --source-resource ResourceId=vpc-0d8eca7b241fbade6,ResourceType=vpc,ResourceRegion=us-west-2,ResourceOwner=388691194728 --tag-specifications ResourceType=ipam-pool,Tags=[{Key=Name,Value=dev-subnet-pool}]
+{
+    "IpamPool": {
+        "OwnerId": "388691194728",
+        "IpamPoolId": "ipam-pool-079b7bf79c203cf39",
+        "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+        "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-079b7bf79c203cf39",
+        "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+        "IpamScopeType": "private",
+        "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+        "IpamRegion": "us-east-1",
+        "Locale": "us-west-2",
+        "PoolDepth": 2,
+        "State": "create-in-progress",
+        "AutoImport": false,
+        "AddressFamily": "ipv4",
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "dev-subnet-pool"
+            }
+        ],
+        "SourceResource": {
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceType": "vpc",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwner": "388691194728"
+        }
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:55:38Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-079b7bf79c203cf39
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-079b7bf79c203cf39",
+            "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-079b7bf79c203cf39",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 2,
+            "State": "create-in-progress",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "dev-subnet-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:49Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-079b7bf79c203cf39
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-079b7bf79c203cf39",
+            "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-079b7bf79c203cf39",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 2,
+            "State": "create-complete",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "dev-subnet-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:55:50Z =====
+$ aws ec2 provision-ipam-pool-cidr --region us-east-1 --ipam-pool-id ipam-pool-079b7bf79c203cf39 --cidr 10.0.0.0/24
+{
+    "IpamPoolCidr": {
+        "Cidr": "10.0.0.0/24",
+        "State": "pending-provision",
+        "IpamPoolCidrId": "ipam-pool-cidr-0a71674e145f5489eb9e9c8c86c526a3f",
+        "NetmaskLength": 24
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:55:52Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-079b7bf79c203cf39
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.0.0/24",
+            "State": "pending-provision",
+            "IpamPoolCidrId": "ipam-pool-cidr-0a71674e145f5489eb9e9c8c86c526a3f",
+            "NetmaskLength": 24
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:03Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-079b7bf79c203cf39
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.0.0/24",
+            "State": "provisioned",
+            "IpamPoolCidrId": "ipam-pool-cidr-0a71674e145f5489eb9e9c8c86c526a3f",
+            "NetmaskLength": 24
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:04Z =====
+$ aws ec2 create-ipam-pool --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --locale us-west-2 --address-family ipv4 --source-ipam-pool-id ipam-pool-06cb948b473652d9e --source-resource ResourceId=vpc-0d8eca7b241fbade6,ResourceType=vpc,ResourceRegion=us-west-2,ResourceOwner=388691194728 --tag-specifications ResourceType=ipam-pool,Tags=[{Key=Name,Value=prod-subnet-pool}]
+{
+    "IpamPool": {
+        "OwnerId": "388691194728",
+        "IpamPoolId": "ipam-pool-07982d91bd0b87a6e",
+        "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+        "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-07982d91bd0b87a6e",
+        "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+        "IpamScopeType": "private",
+        "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+        "IpamRegion": "us-east-1",
+        "Locale": "us-west-2",
+        "PoolDepth": 2,
+        "State": "create-in-progress",
+        "AutoImport": false,
+        "AddressFamily": "ipv4",
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "prod-subnet-pool"
+            }
+        ],
+        "SourceResource": {
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceType": "vpc",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwner": "388691194728"
+        }
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:56:06Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-07982d91bd0b87a6e
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-07982d91bd0b87a6e",
+            "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-07982d91bd0b87a6e",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 2,
+            "State": "create-in-progress",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "prod-subnet-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:17Z =====
+$ aws ec2 describe-ipam-pools --region us-east-1 --ipam-pool-ids ipam-pool-07982d91bd0b87a6e
+{
+    "IpamPools": [
+        {
+            "OwnerId": "388691194728",
+            "IpamPoolId": "ipam-pool-07982d91bd0b87a6e",
+            "SourceIpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "IpamPoolArn": "arn:aws:ec2::388691194728:ipam-pool/ipam-pool-07982d91bd0b87a6e",
+            "IpamScopeArn": "arn:aws:ec2::388691194728:ipam-scope/ipam-scope-0f9edf104837a4e7f",
+            "IpamScopeType": "private",
+            "IpamArn": "arn:aws:ec2::388691194728:ipam/ipam-00900741cf4d8705e",
+            "IpamRegion": "us-east-1",
+            "Locale": "us-west-2",
+            "PoolDepth": 2,
+            "State": "create-complete",
+            "AutoImport": false,
+            "AddressFamily": "ipv4",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "prod-subnet-pool"
+                }
+            ],
+            "SourceResource": {
+                "ResourceId": "vpc-0d8eca7b241fbade6",
+                "ResourceType": "vpc",
+                "ResourceRegion": "us-west-2",
+                "ResourceOwner": "388691194728"
+            }
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:18Z =====
+$ aws ec2 provision-ipam-pool-cidr --region us-east-1 --ipam-pool-id ipam-pool-07982d91bd0b87a6e --cidr 10.0.1.0/24
+{
+    "IpamPoolCidr": {
+        "Cidr": "10.0.1.0/24",
+        "State": "pending-provision",
+        "IpamPoolCidrId": "ipam-pool-cidr-099928d3d882544dfa475ba32052df806",
+        "NetmaskLength": 24
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:56:20Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-07982d91bd0b87a6e
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.1.0/24",
+            "State": "pending-provision",
+            "IpamPoolCidrId": "ipam-pool-cidr-099928d3d882544dfa475ba32052df806",
+            "NetmaskLength": 24
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:31Z =====
+$ aws ec2 get-ipam-pool-cidrs --region us-east-1 --ipam-pool-id ipam-pool-07982d91bd0b87a6e
+{
+    "IpamPoolCidrs": [
+        {
+            "Cidr": "10.0.1.0/24",
+            "State": "provisioned",
+            "IpamPoolCidrId": "ipam-pool-cidr-099928d3d882544dfa475ba32052df806",
+            "NetmaskLength": 24
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:56:36Z =====
+$ aws ec2 create-subnet --region us-west-2 --vpc-id vpc-0d8eca7b241fbade6 --ipv4-ipam-pool-id ipam-pool-079b7bf79c203cf39 --ipv4-netmask-length 28 --tag-specifications ResourceType=subnet,Tags=[{Key=Name,Value=dev-tutorial-subnet}]
+{
+    "Subnet": {
+        "AvailabilityZoneId": "usw2-az3",
+        "MapCustomerOwnedIpOnLaunch": false,
+        "OwnerId": "388691194728",
+        "AssignIpv6AddressOnCreation": false,
+        "Ipv6CidrBlockAssociationSet": [],
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "dev-tutorial-subnet"
+            }
+        ],
+        "SubnetArn": "arn:aws:ec2:us-west-2:388691194728:subnet/subnet-05400eae5e4d8bc1d",
+        "EnableDns64": false,
+        "Ipv6Native": false,
+        "PrivateDnsNameOptionsOnLaunch": {
+            "HostnameType": "ip-name",
+            "EnableResourceNameDnsARecord": false,
+            "EnableResourceNameDnsAAAARecord": false
+        },
+        "SubnetId": "subnet-05400eae5e4d8bc1d",
+        "State": "available",
+        "VpcId": "vpc-0d8eca7b241fbade6",
+        "CidrBlock": "10.0.0.0/28",
+        "AvailableIpAddressCount": 11,
+        "AvailabilityZone": "us-west-2c",
+        "DefaultForAz": false,
+        "MapPublicIpOnLaunch": false
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:56:39Z =====
+$ aws ec2 create-subnet --region us-west-2 --vpc-id vpc-0d8eca7b241fbade6 --ipv4-ipam-pool-id ipam-pool-07982d91bd0b87a6e --ipv4-netmask-length 28 --tag-specifications ResourceType=subnet,Tags=[{Key=Name,Value=prod-tutorial-subnet}]
+{
+    "Subnet": {
+        "AvailabilityZoneId": "usw2-az3",
+        "MapCustomerOwnedIpOnLaunch": false,
+        "OwnerId": "388691194728",
+        "AssignIpv6AddressOnCreation": false,
+        "Ipv6CidrBlockAssociationSet": [],
+        "Tags": [
+            {
+                "Key": "Name",
+                "Value": "prod-tutorial-subnet"
+            }
+        ],
+        "SubnetArn": "arn:aws:ec2:us-west-2:388691194728:subnet/subnet-0e6d4223781a13fd1",
+        "EnableDns64": false,
+        "Ipv6Native": false,
+        "PrivateDnsNameOptionsOnLaunch": {
+            "HostnameType": "ip-name",
+            "EnableResourceNameDnsARecord": false,
+            "EnableResourceNameDnsAAAARecord": false
+        },
+        "SubnetId": "subnet-0e6d4223781a13fd1",
+        "State": "available",
+        "VpcId": "vpc-0d8eca7b241fbade6",
+        "CidrBlock": "10.0.1.0/28",
+        "AvailableIpAddressCount": 11,
+        "AvailabilityZone": "us-west-2c",
+        "DefaultForAz": false,
+        "MapPublicIpOnLaunch": false
+    }
+}
+[exit 0]
+
+===== 2026-12-12T12:56:47Z =====
+$ aws ec2 describe-subnets --region us-west-2 --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6 --query Subnets[].{Name:Tags[?Key==`Name`]|[0].Value,Id:SubnetId,Cidr:CidrBlock,AZ:AvailabilityZone} --output table
+-----------------------------------------------------------------------------------
+|                                 DescribeSubnets                                 |
++------------+--------------+----------------------------+------------------------+
+|     AZ     |    Cidr      |            Id              |         Name           |
++------------+--------------+----------------------------+------------------------+
+|  us-west-2c|  10.0.0.0/28 |  subnet-05400eae5e4d8bc1d  |  dev-tutorial-subnet   |
+|  us-west-2c|  10.0.1.0/28 |  subnet-0e6d4223781a13fd1  |  prod-tutorial-subnet  |
++------------+--------------+----------------------------+------------------------+
+[exit 0]
+
+===== 2026-12-12T12:56:48Z =====
+$ aws ec2 get-ipam-pool-allocations --region us-east-1 --ipam-pool-id ipam-pool-079b7bf79c203cf39 --query IpamPoolAllocations[].{Cidr:Cidr,Type:ResourceType,Res:ResourceId} --output table
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamPoolAllocations operation: The operation GetIpamPoolAllocations is not supported for pool ipam-pool-079b7bf79c203cf39 in us-east-1 region.
+[exit 254]
+
+===== 2026-12-12T12:56:50Z =====
+$ aws ec2 get-ipam-pool-allocations --region us-east-1 --ipam-pool-id ipam-pool-07982d91bd0b87a6e --query IpamPoolAllocations[].{Cidr:Cidr,Type:ResourceType,Res:ResourceId} --output table
+
+aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the GetIpamPoolAllocations operation: The operation GetIpamPoolAllocations is not supported for pool ipam-pool-07982d91bd0b87a6e in us-east-1 region.
+[exit 254]
+
+===== 2026-12-12T12:56:51Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6 --query IpamResourceCidrs[].{Res:ResourceId,Name:ResourceName,Cidr:ResourceCidr,Type:ResourceType,Pool:IpamPoolId,Mgmt:ManagementState} --output table
+-----------------------------------
+|      GetIpamResourceCidrs       |
++------+--------------------------+
+|  Cidr|  10.0.0.0/20             |
+|  Mgmt|  unmanaged               |
+|  Name|  tutorial-vpc            |
+|  Pool|  None                    |
+|  Res |  vpc-0d8eca7b241fbade6   |
+|  Type|  vpc                     |
++------+--------------------------+
+[exit 0]
+
+===== 2026-12-12T12:56:58Z =====
+$ aws ec2 get-ipam-pool-allocations --region us-west-2 --ipam-pool-id ipam-pool-079b7bf79c203cf39 --query IpamPoolAllocations[].{Cidr:Cidr,Type:ResourceType,Res:ResourceId} --output table
+-------------------------------------------------------
+|               GetIpamPoolAllocations                |
++--------------+----------------------------+---------+
+|     Cidr     |            Res             |  Type   |
++--------------+----------------------------+---------+
+|  10.0.0.0/28 |  subnet-05400eae5e4d8bc1d  |  subnet |
++--------------+----------------------------+---------+
+[exit 0]
+
+===== 2026-12-12T12:57:00Z =====
+$ aws ec2 get-ipam-pool-allocations --region us-west-2 --ipam-pool-id ipam-pool-07982d91bd0b87a6e --query IpamPoolAllocations[].{Cidr:Cidr,Type:ResourceType,Res:ResourceId} --output table
+-------------------------------------------------------
+|               GetIpamPoolAllocations                |
++--------------+----------------------------+---------+
+|     Cidr     |            Res             |  Type   |
++--------------+----------------------------+---------+
+|  10.0.1.0/28 |  subnet-0e6d4223781a13fd1  |  subnet |
++--------------+----------------------------+---------+
+[exit 0]
+
+===== 2026-12-12T12:57:01Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:57:18Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:57:34Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:57:50Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:58:07Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:58:23Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:58:40Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:58:56Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:59:13Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:59:29Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T12:59:45Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:00:02Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:00:18Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:00:35Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:00:51Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:01:08Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:01:24Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:01:40Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:01:57Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:02:13Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:02:30Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:02:46Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:03:03Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:03:19Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0,
+            "ComplianceStatus": "unmanaged",
+            "ManagementState": "unmanaged",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:03:36Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6
+{
+    "IpamResourceCidrs": [
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "IpamPoolId": "ipam-pool-06cb948b473652d9e",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "vpc-0d8eca7b241fbade6",
+            "ResourceName": "tutorial-vpc",
+            "ResourceCidr": "10.0.0.0/20",
+            "ResourceType": "vpc",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "tutorial-vpc"
+                }
+            ],
+            "IpUsage": 0.0078,
+            "ComplianceStatus": "compliant",
+            "ManagementState": "managed",
+            "OverlapStatus": "overlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6"
+        },
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "IpamPoolId": "ipam-pool-07982d91bd0b87a6e",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "subnet-0e6d4223781a13fd1",
+            "ResourceName": "prod-tutorial-subnet",
+            "ResourceCidr": "10.0.1.0/28",
+            "ResourceType": "subnet",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "prod-tutorial-subnet"
+                }
+            ],
+            "IpUsage": 0.3125,
+            "ComplianceStatus": "compliant",
+            "ManagementState": "managed",
+            "OverlapStatus": "nonoverlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6",
+            "AvailabilityZoneId": "usw2-az3"
+        },
+        {
+            "IpamId": "ipam-00900741cf4d8705e",
+            "IpamScopeId": "ipam-scope-0f9edf104837a4e7f",
+            "IpamPoolId": "ipam-pool-079b7bf79c203cf39",
+            "ResourceRegion": "us-west-2",
+            "ResourceOwnerId": "388691194728",
+            "ResourceId": "subnet-05400eae5e4d8bc1d",
+            "ResourceName": "dev-tutorial-subnet",
+            "ResourceCidr": "10.0.0.0/28",
+            "ResourceType": "subnet",
+            "ResourceTags": [
+                {
+                    "Key": "Name",
+                    "Value": "dev-tutorial-subnet"
+                }
+            ],
+            "IpUsage": 0.3125,
+            "ComplianceStatus": "compliant",
+            "ManagementState": "managed",
+            "OverlapStatus": "nonoverlapping",
+            "VpcId": "vpc-0d8eca7b241fbade6",
+            "AvailabilityZoneId": "usw2-az3"
+        }
+    ]
+}
+[exit 0]
+
+===== 2026-12-12T13:03:37Z =====
+$ aws ec2 get-ipam-resource-cidrs --region us-east-1 --ipam-scope-id ipam-scope-0f9edf104837a4e7f --filters Name=vpc-id,Values=vpc-0d8eca7b241fbade6 --query IpamResourceCidrs[].{Res:ResourceId,Name:ResourceName,Cidr:ResourceCidr,Type:ResourceType,Pool:IpamPoolId,Mgmt:ManagementState} --output table
+-------------------------------------------------------------------------------------------------------------------------
+|                                                 GetIpamResourceCidrs                                                  |
++-------------+----------+-----------------------+-------------------------------+---------------------------+----------+
+|    Cidr     |  Mgmt    |         Name          |             Pool              |            Res            |  Type    |
++-------------+----------+-----------------------+-------------------------------+---------------------------+----------+
+|  10.0.0.0/20|  managed |  tutorial-vpc         |  ipam-pool-06cb948b473652d9e  |  vpc-0d8eca7b241fbade6    |  vpc     |
+|  10.0.1.0/28|  managed |  prod-tutorial-subnet |  ipam-pool-07982d91bd0b87a6e  |  subnet-0e6d4223781a13fd1 |  subnet  |
+|  10.0.0.0/28|  managed |  dev-tutorial-subnet  |  ipam-pool-079b7bf79c203cf39  |  subnet-05400eae5e4d8bc1d |  subnet  |
++-------------+----------+-----------------------+-------------------------------+---------------------------+----------+
+[exit 0]
+
