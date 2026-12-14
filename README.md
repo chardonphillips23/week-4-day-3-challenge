@@ -1,4 +1,13 @@
-# Week 4 Day 3 Challenge: Subnets and CIDR with Amazon VPC IPAM
+# Week 4 Day 3 Challenges
+
+| Challenge | Topic | Where |
+|---|---|---|
+| 1 | Subnets and CIDR with Amazon VPC IPAM | this page (below) |
+| 2 | WordPress on a custom VPC (public web server, private DB, NAT, Elastic IP, Route 53) | [`challenge-2-vpc-wordpress/`](challenge-2-vpc-wordpress/), screenshot list in [`SCREENSHOTS.md`](challenge-2-vpc-wordpress/SCREENSHOTS.md) |
+
+---
+
+# Challenge 1: Subnets and CIDR with Amazon VPC IPAM
 
 Plan VPC IP address space with Amazon VPC IP Address Manager (IPAM): discover a VPC, create a
 resource planning pool for its CIDR, split that into dev and prod subnet pools, then allocate
