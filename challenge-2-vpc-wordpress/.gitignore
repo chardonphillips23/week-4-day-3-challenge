@@ -1,0 +1,7 @@
+# secrets and per-run state (never commit)
+*.pem
+*.secret
+state.env
+state.env.deleted-*
+.*.rendered
+screenshots-todo.txt
