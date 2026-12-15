@@ -36,7 +36,7 @@ Resource-planning-pool   10.0.0.0/20   → source: tutorial-vpc (vpc-0d8eca7b241
 
 ## Evidence
 
-- [`Screenshot 1 for week 4 day 3 challenge 1.png`](Screenshot%201%20for%20week%204%20day%203%20challenge%201.png):
+- [`screenshots/01_ipam_resources_hierarchy.png`](screenshots/01_ipam_resources_hierarchy.png):
   IPAM console → Resources, filtered to `tutorial-vpc`, showing the full hierarchy
   (planning pool → VPC → dev/prod subnet pools → `/28` subnets), all **Compliant**.
 - [`cli_execution_log.txt`](cli_execution_log.txt): every AWS CLI command run, with its full output and exit code.
