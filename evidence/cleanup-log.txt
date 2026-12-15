@@ -1,0 +1,33 @@
+# Week 4 Day 3 IPAM cleanup (README Step 5, after screenshots)
+===== 2026-12-15T03:36:02Z =====
+$ aws ec2 delete-subnet --region us-west-2 --subnet-id subnet-05400eae5e4d8bc1d
+[exit 0]
+
+===== 2026-12-15T03:36:03Z =====
+$ aws ec2 delete-subnet --region us-west-2 --subnet-id subnet-0e6d4223781a13fd1
+[exit 0]
+
+===== 2026-12-15T03:36:35Z =====
+$ aws ec2 delete-ipam-pool --region us-east-1 --ipam-pool-id ipam-pool-079b7bf79c203cf39 --cascade --query IpamPool.State --output text
+delete-in-progress
+[exit 0]
+
+===== 2026-12-15T03:36:36Z =====
+$ aws ec2 delete-ipam-pool --region us-east-1 --ipam-pool-id ipam-pool-07982d91bd0b87a6e --cascade --query IpamPool.State --output text
+delete-in-progress
+[exit 0]
+
+===== 2026-12-15T03:37:37Z =====
+$ aws ec2 delete-ipam-pool --region us-east-1 --ipam-pool-id ipam-pool-06cb948b473652d9e --cascade --query IpamPool.State --output text
+delete-in-progress
+[exit 0]
+
+===== 2026-12-15T03:37:38Z =====
+$ aws ec2 delete-vpc --region us-west-2 --vpc-id vpc-0d8eca7b241fbade6
+[exit 0]
+
+===== 2026-12-15T03:37:39Z =====
+$ aws ec2 describe-vpcs --region us-west-2 --filters Name=tag:Name,Values=tutorial-vpc --query Vpcs[].VpcId --output text
+[exit 0]
+
+TEARDOWN-IPAM-DONE
